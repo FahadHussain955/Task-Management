@@ -1,4 +1,5 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
+import { Task } from '../tasks/task.entity';
 
 export type UserRole = 'user' | 'admin';
 
@@ -21,4 +22,7 @@ export class User {
 
   @UpdateDateColumn({ type: 'timestamp with time zone' })
   updatedAt: Date;
+
+  @OneToMany(() => Task, (task) => (task as any).user)
+  tasks?: Task[];
 }

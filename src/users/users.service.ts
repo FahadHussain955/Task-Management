@@ -1,7 +1,9 @@
+
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './user.entity';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService {
@@ -10,8 +12,12 @@ export class UsersService {
     private usersRepository: Repository<User>,
   ) {}
 
-  create(user: Partial<User>) {
-    const u = this.usersRepository.create(user);
+  async create(user: Partial<User>) {
+    const payload = { ...user } as Partial<User>;
+    if (payload.password && !/^\$2[aby]\$/.test(payload.password)) {
+      payload.password = await bcrypt.hash(payload.password, 10);
+    }
+    const u = this.usersRepository.create(payload);
     return this.usersRepository.save(u);
   }
 
